@@ -1,0 +1,57 @@
+@startuml
+!theme vibrant
+
+' 为不同类型的类定义样式和颜色
+skinparam class {
+    ArrowColor #2688d4
+    BorderColor #2688d4
+    BackgroundColor<<Entity>> #F3E5F5
+    BackgroundColor<<Repository>> #E1F5FE
+    BackgroundColor<<Service>> #E8F5E9
+    BackgroundColor<<Controller>> #FFF3E0
+}
+
+' 设置布局方向为从左到右
+left to right direction
+
+' 使用构造型（Stereotypes）定义类，使其职责更清晰
+class "cn.zhiyuan.springbootdemo.model.Todo" as Todo <<Entity>> {
+- long id
+- String title
+- boolean completed
+}
+
+class "cn.zhiyuan.springbootdemo.controller.TodoController" as TodoController <<Controller>> {
++ List<Todo> getAllTodos()
++ ResponseEntity<Todo> getTodoById(long)
++ ResponseEntity<Todo> createTodo(Todo)
++ ResponseEntity<Todo> updateTodo(long, Todo)
++ ResponseEntity<Void> deleteTodo(long)
+}
+
+class "cn.zhiyuan.springbootdemo.service.TodoService" as TodoService <<Service>> {
++ List<Todo> getAllTodos()
++ Optional<Todo> getTodoById(long)
++ Todo createTodo(Todo)
++ Optional<Todo> updateTodo(long, Todo)
++ boolean deleteTodoById(long)
+}
+
+class "cn.zhiyuan.springbootdemo.repository.TodoRepository" as TodoRepository <<Repository>> {
+' 这是一个内存中的实现细节
+- List<Todo> todos
+- AtomicLong counter
++ List<Todo> findAll()
++ Optional<Todo> findById(long)
++ Todo save(Todo)
++ void deleteById(long)
+}
+
+' 定义类之间的关系
+TodoController ..> TodoService : uses
+TodoService ..> TodoRepository : uses
+TodoRepository ..> Todo : manages
+TodoController ..> Todo
+TodoService ..> Todo
+
+@enduml
